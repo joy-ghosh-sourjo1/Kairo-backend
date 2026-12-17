@@ -4,7 +4,7 @@
   "description": "A task management system",
   "repository": {
     "type": "git",
-    "url": "https://github.com/joy-ghosh-sourjo1/Kairo-frontend.git"
+    "url": "https://github.com/joy-ghosh-sourjo1/Kairo-backend.git"
   },
   "license": "ISC",
   "author": "Joy Ghosh Sourjo",
@@ -15,7 +15,7 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "type-check": "tsc --noEmit",
-    "migrate" : "node-pg-migrate"
+    "migrate": "node -r dotenv/config node_modules/node-pg-migrate/bin/node-pg-migrate"
   },
   "dependencies": {
     "@types/connect-pg-simple": "^7.0.3",
