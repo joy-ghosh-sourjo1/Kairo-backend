@@ -1,11 +1,23 @@
 import express from "express";
 import dotenv from "dotenv";
 import {sessionMiddleware} from "./config/session.js"
-
+import { notFound } from "./middlewares/not-found.js";
+import { errorHandler } from "./middlewares/error-handler.js";
+import { corsMiddleware } from "./config/cors.js";
+import { Router } from "express";
 dotenv.config();
+
 const app = express();
+app.use(corsMiddleware)
 app.use(express.json());
 app.use(sessionMiddleware);
+// all routes will be written here
+app.get("/api/v1")
 
 
+
+
+//
+app.use(notFound);
+app.use(errorHandler);
 export default app;
