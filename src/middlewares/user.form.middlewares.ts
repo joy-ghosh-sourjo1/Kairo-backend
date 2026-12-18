@@ -1,6 +1,9 @@
 import type { Request, Response, NextFunction } from "express";
 import { ApiError } from "../utils/api-error.js";
-import { validateUserForm } from "../validators/user-form.validator.js";
+import {
+  validateLoginFields,
+  validateUserForm,
+} from "../validators/user-form.validator.js";
 
 export const validateSignupForm = (
   req: Request,
@@ -21,6 +24,19 @@ export const validateMemberForm = (
   next: NextFunction,
 ): void => {
   const errors = validateUserForm(req.body, { requirePassword: false });
+  if (errors.length > 0) {
+    next(new ApiError({ statusCode: 400, message: errors.join(", ") }));
+    return;
+  }
+  next();
+};
+
+export const validateLoginForm = (
+  req: Request,
+  _res: Response,
+  next: NextFunction,
+): void => {
+  const errors = validateLoginFields(req.body);
   if (errors.length > 0) {
     next(new ApiError({ statusCode: 400, message: errors.join(", ") }));
     return;

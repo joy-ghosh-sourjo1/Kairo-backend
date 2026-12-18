@@ -4,8 +4,8 @@ dotenv.config()
 
 const port = process.env.PORT;
 
-app.get("/", (req, res)=>{
-    res.send("Fuck you nigga")
+app.get("/", (_req, res)=>{
+    res.status(200).json({message: "Server is running"})
 })
 
 app.listen(port, ()=>{

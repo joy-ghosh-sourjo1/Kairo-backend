@@ -3,7 +3,7 @@ import type { UserRepoTp } from "../types/auth.types.js";
 import { ApiError } from "../utils/api-error.js";
 import { createUser, findUserByEmail } from "./auth.repository.js";
 
-export async function createUserService (userData: UserRepoTp) {
+export async function createUserService(userData: UserRepoTp) {
   const existingUser = await findUserByEmail(userData.email);
   if (existingUser !== null) {
     if (!existingUser.is_active) {
@@ -40,4 +40,41 @@ export async function createUserService (userData: UserRepoTp) {
     photo_url: userData.photo_url ?? null,
   });
   return newUser;
-};
+}
+
+export async function loginUserService(email: string, password: string) {
+  const user = await findUserByEmail(email);
+  if (user === null) {
+    throw new ApiError({
+      statusCode: 401,
+      message: "Invalid Email or password",
+    });
+  }
+  if (!user.has_dashboard_access) {
+    throw new ApiError({
+      statusCode: 401,
+      message: "Invalid Email or password",
+    });
+  }
+  if (user.password_hash === null) {
+    throw new ApiError({
+      statusCode: 401,
+      message: "Invalid Email or password",
+    });
+  }
+  if (!user.is_active) {
+    throw new ApiError({
+      statusCode: 403,
+      message: "Your account has been deactivated. Please contact support.",
+    });
+  }
+
+  const passwordMatch = await argon2.verify(user.password_hash, password);
+  if (!passwordMatch) {
+    throw new ApiError({
+      statusCode: 401,
+      message: "Invalid Email or password",
+    });
+  }
+  return user;
+}

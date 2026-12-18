@@ -45,3 +45,16 @@ export function validateUserForm(
 
   return errors;
 }
+
+export function validateLoginFields(data: Record<string, unknown>): string[] {
+  const errors: string[] = [];
+  const { email, password } = data;
+
+  if (typeof email !== "string" || !EMAIL_REGEX.test(email.trim())) {
+    errors.push("email must be a valid email address");
+  }
+  if (typeof password !== "string" || password.length === 0) {
+    errors.push("password is required");
+  }
+  return errors;
+}
