@@ -4,7 +4,7 @@ interface ApiResponse<T> {
   data: T;
 }
 export class ApiResponseBuilder {
-  static success<T>(data: T, messge: "Request Successful", statusCode: 200) {
+  static success<T>(data: T, messge: string = "Request Successful", statusCode: number = 200) {
     return {
       statusCode,
       body: {

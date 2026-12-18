@@ -4,7 +4,7 @@ import {sessionMiddleware} from "./config/session.js"
 import { notFound } from "./middlewares/not-found.js";
 import { errorHandler } from "./middlewares/error-handler.js";
 import { corsMiddleware } from "./config/cors.js";
-import { Router } from "express";
+import  authRouter  from "./auth/users.route.js";
 dotenv.config();
 
 const app = express();
@@ -12,7 +12,7 @@ app.use(corsMiddleware)
 app.use(express.json());
 app.use(sessionMiddleware);
 // all routes will be written here
-app.get("/api/v1")
+app.use("/api/v1/auth", authRouter)
 
 
 
