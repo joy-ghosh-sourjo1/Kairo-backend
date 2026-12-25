@@ -1,60 +1,33 @@
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { z } from "zod";
 
-interface ValidateUserFormOptions {
-  requirePassword: boolean; // signup → true, member-add → false
-}
-
-export function validateUserForm(
-  data: Record<string, unknown>,
-  options: ValidateUserFormOptions
-): string[] {
-  const errors: string[] = [];
-  const { name, email, password, photo_url } = data;
-
-  // name
-  if (typeof name !== "string" || name.trim().length < 2 || name.trim().length > 100) {
-    errors.push("name must be a string between 2 and 100 characters");
-  }
-
-  // email
-  if (typeof email !== "string" || !EMAIL_REGEX.test(email.trim())) {
-    errors.push("email must be a valid email address");
-  }
-
-  // password — conditional
-  if (options.requirePassword) {
-    if (typeof password !== "string" || password.length < 8) {
-      errors.push("password must be at least 8 characters");
-    }
-  } else if (password !== undefined) {
-    errors.push("password is not accepted for this operation");
-  }
+export const userSchema = z.object({
+  name: z
+    .string({ error: "Name is required" })
+    .trim()
+    .min(5, "Name must be at least 5 characters long")
+    .max(50, "Name cannot exceed 50 characters"),
+  email: z
+    .string({ error: "Email is required" })
+    .trim()
+    .email("Please enter a valid email address"),
+  phone_number: z
+    .string()
+    .trim()
+    .regex(
+      /^(\+88)?01[3-9]\d{8}$/,
+      "Please enter a valid phone number (e.g., 01712345678 or +8801712345678)",
+    )
+    .optional()
+    .or(z.literal("")),
+  dept: z.string().trim().optional().or(z.literal("")),
+  password: z
+    .string({ error: "Password is required" })
+    .trim()
+    .min(6, "Password must be at least 6 characters long"),
+});
 
 
-  if (photo_url !== undefined && photo_url !== null) {
-    if (typeof photo_url !== "string") {
-      errors.push("photo_url must be a string");
-    } else {
-      try {
-        new URL(photo_url);
-      } catch {
-        errors.push("photo_url must be a valid URL");
-      }
-    }
-  }
-
-  return errors;
-}
-
-export function validateLoginFields(data: Record<string, unknown>): string[] {
-  const errors: string[] = [];
-  const { email, password } = data;
-
-  if (typeof email !== "string" || !EMAIL_REGEX.test(email.trim())) {
-    errors.push("email must be a valid email address");
-  }
-  if (typeof password !== "string" || password.length === 0) {
-    errors.push("password is required");
-  }
-  return errors;
-}
+export const SignInUserSchema = z.object({
+  email: z.string({ error: "Email is required" }).trim().email("Please enter a valid email address"),
+  password: z.string({ error: "Password is required" }).trim().min(6, "Password must be at least 6 characters long")
+});

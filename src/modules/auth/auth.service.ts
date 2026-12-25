@@ -1,7 +1,7 @@
 import argon2 from "argon2";
-import type { UserRepoTp } from "../types/auth.types.js";
-import { ApiError } from "../utils/api-error.js";
-import { createUser, findUserByEmail } from "./auth.repository.js";
+import { createUser, findUserByEmail, findUserById } from "./auth.repository.js";
+import type { UserRepoTp } from "../../types/auth.types.js";
+import { ApiError } from "../../utils/api-error.js";
 
 export async function createUserService(userData: UserRepoTp) {
   const existingUser = await findUserByEmail(userData.email);
@@ -74,6 +74,17 @@ export async function loginUserService(email: string, password: string) {
     throw new ApiError({
       statusCode: 401,
       message: "Invalid Email or password",
+    });
+  }
+  return user;
+}
+
+export async function getMeService (userId: string){
+  const user = await findUserById(userId);
+  if (!user) {
+    throw new ApiError({
+      statusCode: 404,
+      message: "User not found",
     });
   }
   return user;

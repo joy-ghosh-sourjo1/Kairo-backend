@@ -4,7 +4,9 @@ import {sessionMiddleware} from "./config/session.js"
 import { notFound } from "./middlewares/not-found.js";
 import { errorHandler } from "./middlewares/error-handler.js";
 import { corsMiddleware } from "./config/cors.js";
-import  authRouter  from "./auth/users.route.js";
+import  authRouter  from "./modules/auth/users.route.js";
+import teamMemberRouter from "./modules/teamMembers/teamMember.route.js";
+import fileUploads from "./uploads/upload.route.js";
 dotenv.config();
 
 const app = express();
@@ -13,6 +15,8 @@ app.use(express.json());
 app.use(sessionMiddleware);
 // all routes will be written here
 app.use("/api/v1/auth", authRouter)
+app.use("/api/v1/dashboard", teamMemberRouter)
+app.use("/api/v1/uploads", fileUploads)
 
 
 

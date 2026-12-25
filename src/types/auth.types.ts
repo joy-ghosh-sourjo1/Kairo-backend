@@ -3,5 +3,7 @@ export type UserRepoTp ={
     email: string,
     password: string,
     photo_url?: string | null,
+    dept?: string,
+    phone_number?: string | null
 }
 
