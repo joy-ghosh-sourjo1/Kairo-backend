@@ -1,10 +1,10 @@
 import session from "express-session";
 import connectPgSimple from "connect-pg-simple";
 import pool from "./db.js"
-import app from "../app.js"
+
 
 const pgSession = connectPgSimple(session);
-
+secure: process.env.NODE_ENV === "production"
 export const sessionMiddleware = session({
         store: new pgSession ({ 
             pool: pool,

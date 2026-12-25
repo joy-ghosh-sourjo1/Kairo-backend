@@ -12,6 +12,7 @@ dotenv.config();
 const app = express();
 app.use(corsMiddleware)
 app.use(express.json());
+app.set("trust proxy", 1);
 app.use(sessionMiddleware);
 // all routes will be written here
 app.use("/api/v1/auth", authRouter)
