@@ -25,7 +25,7 @@ export async function signUpcontroller(
     );
     return res.status(response.statusCode).json(response.body);
   } catch (err) {
-    next(err);
+    return next(err);
   }
 }
 
@@ -52,7 +52,7 @@ export async function signInController(
     );
     return res.status(response.statusCode).json(response.body);
   } catch (err) {
-    next(err);
+    return next(err);
   }
 }
 
@@ -85,7 +85,7 @@ export async function getMeController(
     );
     return res.status(response.statusCode).json(response.body);
   } catch (err) {
-    next(err);
+    return next(err);
   }
 }
 
@@ -96,8 +96,7 @@ export async function logoutController(
 ) {
   req.session.destroy((err) => {
     if (err) {
-      next(err);
-      return;
+      return next(err);
     }
 
     res.clearCookie("connect.sid");

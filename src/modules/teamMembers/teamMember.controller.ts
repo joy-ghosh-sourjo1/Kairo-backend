@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
-import { Addmember, Editmember, GetAllMembers } from "./teamMember.service.js";
+import { Addmember, GetAllMembers } from "./teamMember.service.js";
 import supabase from "../../config/supabase.js";
 import { ApiError } from "../../utils/api-error.js";
 import { ApiResponseBuilder } from "../../utils/api-response.js";
@@ -29,7 +29,7 @@ export async function addTeamMemberController(
     );
     return res.status(response.statusCode).json(response.body);
   } catch (err) {
-    next(err);
+   return next(err);
   }
 }
 
@@ -78,7 +78,7 @@ export async function getAllTeamMembersController(
     );
     return res.status(response.statusCode).json(response.body);
   } catch (err) {
-    next(err);
+    return next(err);
   }
 }
 
