@@ -1,4 +1,5 @@
 import pool from "../../config/db.js";
+import { ApiError } from "../../utils/api-error.js";
 
 interface TeamMemberType {
   name: string;
@@ -8,6 +9,15 @@ interface TeamMemberType {
   designation: string;
   is_active: boolean;
   photo_url: string;
+}
+interface EditTeamMemberType {
+  name?: string;
+  email?: string;
+  phone_number?: string;
+  dept?: string;
+  designation?: string;
+  is_active?: boolean;
+  photo_url?: string;
 }
 
 export async function checkPermisions(manager_id: string) {
@@ -77,20 +87,45 @@ export async function addUserManager(user_id: string, manager_id: string) {
   return rows[0] ?? null;
 }
 
-export async function updateTeamMember(member_id: string, manager_id: string, updates: Record<string, unknown>) {
-  const fields = Object.keys(updates);
-  const values = fields.map((field) => updates[field]);
-  const setClause = fields.map((field, index) => `${field} = $${index + 1}`).join(", ");
+export async function updateTeamMember(
+  manager_id: string,
+  member_id: string,
+  updates: EditTeamMemberType,
+) {
+
+  const allowed = [
+    "name",
+    "email",
+    "phone_number",
+    "dept",
+    "designation",
+    "is_active",
+    "photo_url",
+  ] as const;
+
+  const fields = allowed.filter((key) => updates[key] !== undefined);
+
+  if (fields.length === 0) {
+    throw new ApiError({ statusCode: 400, message: "Nothing to update" });
+  }
+
+  const setClause = fields.map((key, i) => `${key} = $${i + 1}`).join(", ");
+  const values = fields.map((key) => updates[key]);
+
   const { rows } = await pool.query(
     `UPDATE users SET ${setClause}
      WHERE id = $${values.length + 1}
-       AND EXISTS (SELECT 1 FROM user_managers WHERE user_id = users.id AND manager_id = $${values.length + 2})
+       AND EXISTS (
+         SELECT 1 FROM user_managers um
+         WHERE um.user_id = users.id
+           AND um.manager_id = $${values.length + 2}
+       )
      RETURNING id, name, email, phone_number, dept, designation, is_active, photo_url`,
     [...values, member_id, manager_id],
   );
+
   return rows[0] ?? null;
 }
-
 export async function getTeamMembersByManager(manager_id: string) {
   const { rows } = await pool.query(
     `SELECT u.id, u.name, u.email, u.phone_number, u.dept, u.designation,

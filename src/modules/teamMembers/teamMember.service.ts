@@ -68,7 +68,7 @@ export async function Editmember(manager_id: string, member_id: string, changes:
   if (!permission?.has_dashboard_access) {
     throw new ApiError({ statusCode: 403, message: "You do not have permission" });
   }
-  const allowedFields = ["name", "phone_number", "dept", "designation", "photo_url"] as const;
+  const allowedFields = ["name", "email", "phone_number", "dept", "designation", "photo_url", "is_active"] as const;
   const updates: Record<string, unknown> = {};
   for (const field of allowedFields) {
     if (changes[field] !== undefined) updates[field] = changes[field];
@@ -76,7 +76,7 @@ export async function Editmember(manager_id: string, member_id: string, changes:
   if (Object.keys(updates).length === 0) {
     throw new ApiError({ statusCode: 400, message: "No valid fields provided to update" });
   }
-  const member = await updateTeamMember(member_id, manager_id, updates);
+  const member = await updateTeamMember(manager_id, member_id, updates);
   if (!member) throw new ApiError({ statusCode: 404, message: "Team member not found" });
   return member;
 }
