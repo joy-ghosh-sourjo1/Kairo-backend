@@ -11,7 +11,6 @@ export async function signUpcontroller(
 ) {
   try {
     const UserData = req.body as UserRepoTp;
-    console.log(UserData)
     const newUser = await createUserService(UserData);
     if (!newUser) {
       throw new ApiError({ statusCode: 500, message: "User creation failed" });
