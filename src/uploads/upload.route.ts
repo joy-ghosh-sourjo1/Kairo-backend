@@ -5,6 +5,6 @@ import upload from "../middlewares/uploads.js";
 
 const router = Router();
 
-router.post("/profile-photo", requireAuth, upload.single("photos"), profilePhotoRouter)
+router.post("/profile-photo", requireAuth, upload.single("photo"), profilePhotoRouter)
 
 export default router;

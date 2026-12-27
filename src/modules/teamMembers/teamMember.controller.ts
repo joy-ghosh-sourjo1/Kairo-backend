@@ -97,15 +97,19 @@ export async function editTeamMemberController(
   next: NextFunction,
 ) {
   try {
-    const managerId = req.params.managerId;
-    const memberId = req.body.id;
+    const memberId = req.params.memberId;
+    const managerId = req.session.userId;
+
+    if (typeof memberId !== "string" || memberId.trim() === "") {
+      throw new ApiError({ statusCode: 400, message: "Invalid member ID" });
+    }
+    if (typeof managerId !== "string") {
+      throw new ApiError({ statusCode: 401, message: "Unauthorized" });
+    }
 
     const updates = { ...req.body };
     if (req.file) {
       updates.photo_url = await uploadTeamMemberPhoto(req.file, memberId);
-    }
-    if (typeof managerId !== "string") {
-      throw new ApiError({ statusCode: 400, message: "Invalid manager ID" });
     }
 
     const teamMember = await updateTeamMember(managerId, memberId, updates);

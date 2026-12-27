@@ -1,6 +1,8 @@
 import "dotenv/config"
 import {Pool} from "pg"
 
+import pg from 'pg';
+pg.types.setTypeParser(1082, (value) => value);
 
 const pool = new Pool({
     user:process.env.DB_USER,

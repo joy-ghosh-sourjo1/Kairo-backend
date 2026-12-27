@@ -19,7 +19,7 @@ router.post(
   addTeamMemberController,
 );
 router.patch(
-  "/edit-member/:managerId",
+  "/edit-member/:memberId",
   requireAuth,
   upload.single("photo"),
   validateTeamMemberForm,

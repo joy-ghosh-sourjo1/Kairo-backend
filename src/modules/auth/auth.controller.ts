@@ -1,5 +1,11 @@
 import type { NextFunction, Request, Response } from "express";
-import { createUserService, getMeService, loginUserService } from "./auth.service.js";
+import {
+  createUserService,
+  getMeService,
+  loginUserService,
+  updateProfileService,
+  changePasswordService,
+} from "./auth.service.js";
 import type { UserRepoTp } from "../../types/auth.types.js";
 import { ApiError } from "../../utils/api-error.js";
 import { ApiResponseBuilder } from "../../utils/api-response.js";
@@ -102,4 +108,57 @@ export async function logoutController(
     const response = ApiResponseBuilder.success(null, "Logged out successfully", 200);
     return res.status(response.statusCode).json(response.body);
   });
+}
+
+export async function updateProfileController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const userId = req.session.userId;
+    if (!userId) {
+      throw new ApiError({ statusCode: 401, message: "Unauthorized" });
+    }
+
+    const updated = await updateProfileService(userId, req.body);
+    const { password_hash, ...safeUser } = updated;
+    const response = ApiResponseBuilder.success(
+      safeUser,
+      "Profile updated successfully",
+      200,
+    );
+    return res.status(response.statusCode).json(response.body);
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function changePasswordController(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) {
+  try {
+    const userId = req.session.userId;
+    if (!userId) {
+      throw new ApiError({ statusCode: 401, message: "Unauthorized" });
+    }
+
+    const { current_password, new_password } = req.body as {
+      current_password: string;
+      new_password: string;
+    };
+
+    await changePasswordService(userId, current_password, new_password);
+
+    const response = ApiResponseBuilder.success(
+      null,
+      "Password changed successfully",
+      200,
+    );
+    return res.status(response.statusCode).json(response.body);
+  } catch (err) {
+    return next(err);
+  }
 }

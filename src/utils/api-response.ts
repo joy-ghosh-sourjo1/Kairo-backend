@@ -1,15 +1,15 @@
 interface ApiResponse<T> {
   success: boolean;
-  messge: string;
+  message: string;
   data: T;
 }
 export class ApiResponseBuilder {
-  static success<T>(data: T, messge: string = "Request Successful", statusCode: number = 200) {
+  static success<T>(data: T, message: string = "Request Successful", statusCode: number = 200) {
     return {
       statusCode,
       body: {
         success: true,
-        messge,
+        message,
         data,
       } satisfies ApiResponse<T>,
     };

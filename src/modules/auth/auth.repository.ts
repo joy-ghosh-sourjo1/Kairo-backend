@@ -60,10 +60,51 @@ export async function findUserById(id: string): Promise<UserRow | null> {
   const { rows } = await pool.query<UserRow>(
     `SELECT id, name, email, password_hash, has_dashboard_access, is_active, created_at, photo_url,
     dept,
-    phone_number
+    phone_number, designation
      FROM users
      WHERE id = $1`,
     [id],
   );
   return rows[0] ?? null;
+}
+
+export interface UpdateProfilePayload {
+  name?: string;
+  phone_number?: string;
+  dept?: string;
+  designation?: string;
+}
+
+export async function updateUserProfile(
+  userId: string,
+  updates: UpdateProfilePayload,
+): Promise<UserRow | null> {
+  const allowed = ["name", "phone_number", "dept", "designation"] as const;
+  const fields = allowed.filter(
+    (k) => updates[k] !== undefined && updates[k] !== null,
+  );
+
+  if (fields.length === 0) return findUserById(userId);
+
+  const setClause = fields.map((k, i) => `${k} = $${i + 1}`).join(", ");
+  const values = fields.map((k) => updates[k]);
+
+  const { rows } = await pool.query<UserRow>(
+    `UPDATE users SET ${setClause}
+     WHERE id = $${fields.length + 1}
+     RETURNING id, name, email, password_hash, has_dashboard_access, is_active, created_at, photo_url, dept, phone_number`,
+    [...values, userId],
+  );
+  return rows[0] ?? null;
+}
+
+export async function updateUserPassword(
+  userId: string,
+  newPasswordHash: string,
+): Promise<boolean> {
+  const { rowCount } = await pool.query(
+    `UPDATE users SET password_hash = $1 WHERE id = $2`,
+    [newPasswordHash, userId],
+  );
+  return (rowCount ?? 0) > 0;
 }
